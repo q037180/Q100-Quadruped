@@ -6,6 +6,10 @@
 
 **仓库地址**：`github.com/q037180/Q100-Quadruped`
 
+> **演示视频（12 秒：站立 → 对角小跑 → 弹跳）**：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/demo.mp4
+>
+> 视频由仓库内 `render_demo.py` 直接调用真实控制器 `q100_ctrl.py` 离线渲染，不需要 ROS / Gazebo / GPU。
+
 ---
 
 ## 完整技术栈

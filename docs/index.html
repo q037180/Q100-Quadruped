@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Q100 · 四足机器狗 ROS 2 仿真与步态控制">
 <meta property="og:description" content="笛卡尔轨迹对角小跑、位置伺服前馈补偿、姿态闭环、跌倒自恢复、弹跳。完整可复现。">
-<meta property="og:image" content="https://q037180.github.io/Q100-Quadruped/assets/preview.png">
+<meta property="og:image" content="assets/poster.png">
 <style>
 :root{--ink:#0d1117;--sub:#57606a;--line:#d0d7de;--accent:#f85149;--accent-2:#da3633;--bg:#f6f8fa;--card:#fff;--ok:#1a7f37;--warn:#9a6700}
 *{box-sizing:border-box}
@@ -73,6 +73,12 @@ h2{font-size:28px;margin:0 0 10px;letter-spacing:-.3px}
 .phase-cell.duty{background:var(--accent-2)}
 .phase-cell.swing{background:#8b949e}
 
+/* ---------- Render Video ---------- */
+.video-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 18px 48px rgba(13,17,23,.10)}
+.video-card video{width:100%;display:block;border-radius:10px;background:#0d1117}
+.video-cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--sub)}
+.video-cap b{color:var(--ink);font-weight:600}
+
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14.5px}
 th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line)}
 th{background:#f6f8fa;font-weight:600}tr:last-child td{border-bottom:0}
@@ -109,6 +115,7 @@ footer .links a{color:var(--sub)}
     <a href="#stack">技术栈</a>
     <a href="#quickstart">30 秒上手</a>
     <a href="#pitfalls">踩过的坑</a>
+    <a href="#articles">延伸阅读</a>
     <a href="https://github.com/q037180/Q100-Quadruped">GitHub ↗</a>
   </nav>
 </div></header>
@@ -154,7 +161,16 @@ footer .links a{color:var(--sub)}
 
 <section id="demo"><div class="wrap">
   <h2>在线步态演示</h2>
-  <p class="sect-lead">下面这个 SVG 是对角小跑的相位时序 —— 前左 + 后右 一组（蓝色），前右 + 后左 一组（灰色）。点击上面的按钮切换模式，小动画也会同步变化。</p>
+  <p class="sect-lead">这段视频不是效果图：足端轨迹、关节角、四腿相位全部来自仓库里的真实控制代码 <code>q100_ctrl.py</code>，由 <code>render_demo.py</code> 离线渲染（不需要 ROS / Gazebo / GPU）。<strong>站立 → 对角小跑 → 减速 → 弹跳 → 落地缓冲</strong>，一次看完。</p>
+  <div class="video-card">
+    <video src="assets/demo.mp4" poster="assets/poster.png" autoplay loop muted playsinline controls></video>
+    <div class="video-cap">
+      <span><b>12 s</b> · 1280×720 · 30 fps</span>
+      <span>绿点 = 支撑相足端着地（相对地面静止） · 黄点 = 摆动相</span>
+      <span><a href="assets/demo.gif">GIF 版</a> · <a href="assets/demo.mp4">下载 MP4</a></span>
+    </div>
+  </div>
+  <p class="sect-lead" style="margin-top:28px">下面这个 SVG 是对角小跑的相位时序 —— 前左 + 后右 一组（蓝色），前右 + 后左 一组（灰色）。点击右上角的小动画按钮切换模式，小动画也会同步变化。</p>
   <div class="gait-demo">
     <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg">
       <!-- 时间轴 -->
@@ -263,6 +279,16 @@ ros2 run quadruped_bringup q100_teleop.py
   </div>
   <div class="note red" style="margin-top:18px">
     <strong>为什么不做自恢复：</strong>四种倾角实测全部 0.5~1.1 s 内滚到仰面 180°。这不是调参问题，是几何决定的——侧躺时四条腿全部落在质心同一侧，力矩方向恒为"再往仰面滚"。髋侧摆限位 ±86° 时足端还高出地面 2.7 cm，靠摆腿角动量硬翻物理上也差一截。
+  </div>
+</div></section>
+
+<section id="articles"><div class="wrap">
+  <h2>延伸阅读</h2>
+  <p class="sect-lead">同一套实现，按不同侧重点写成了三篇技术长文（全部免费、无需登录）。</p>
+  <div class="grid">
+    <div class="card"><h3>知乎 · 从零搭一台四足机器狗</h3><p>按"第一版 → 第五版"的迭代顺序讲清楚每一次为什么改：正弦驱动为什么倒腾、前馈补偿怎么标定、弹跳为什么要给"够不到"的目标。</p><p style="margin-top:12px"><a href="https://zhuanlan.zhihu.com/p/2115887349267686807">阅读全文 →</a></p></div>
+    <div class="card"><h3>掘金 · 技术栈与踩坑全记录</h3><p>面向已经熟悉 ROS 2 的开发者：两包组织、launch 依赖顺序、话题桥接、仿真时钟、双节点互斥，配一张踩坑速查表。</p><p style="margin-top:12px"><a href="https://juejin.cn/post/7718982527567265811">阅读全文 →</a></p></div>
+    <div class="card"><h3>CSDN · 运动学与控制器设计</h3><p>偏算法推导与工程实现：解析 IK 选解策略、虚拟弹簧-阻尼、打滑闭环的积分限幅、跌倒保护的几何分析。</p><p style="margin-top:12px"><a href="https://blog.csdn.net/2403_87996557/article/details/172439696">阅读全文 →</a></p></div>
   </div>
 </div></section>
 </main>

@@ -10,6 +10,12 @@
 
 那这篇可能对你有用。我搭了一套 **纯 ROS 2 + Gazebo Harmonic** 的四足机器狗，没有力控、没有力矩反馈、没有弹簧腿，关节就是最普通的位置伺服。从建模到能跑能跳能翻倒保护，每一个设计都是在"位置伺服约束下"权衡出来的。
 
+> **演示视频（12 秒：站立 → 对角小跑 → 弹跳）**：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/demo.mp4
+>
+> 视频不是效果图：足端轨迹、关节角、四腿相位全部来自仓库里的真实控制代码，由 `render_demo.py` 离线渲染（不需要 ROS / Gazebo / GPU）。
+>
+> **完整代码**：https://github.com/q037180/Q100-Quadruped （Apache-2.0）
+
 ---
 
 ## 最终效果（不是效果图）

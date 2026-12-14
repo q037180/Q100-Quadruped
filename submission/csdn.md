@@ -4,6 +4,12 @@
 
 本文记录一台 12 自由度四足机器狗的完整控制算法设计。硬件只有位置伺服，无力控、无扭矩反馈、无弹簧腿。在这个约束下实现了：对角小跑、姿态补偿、打滑闭环、跌倒保护、弹跳。所有参数均为实测辨识结果，非理论推导。
 
+**演示视频（12 秒：站立 → 对角小跑 → 弹跳）**：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/demo.mp4
+
+**完整代码（Apache-2.0）**：https://github.com/q037180/Q100-Quadruped
+
+> 视频由仓库内 `render_demo.py` 直接调用真实控制器 `q100_ctrl.py` 离线渲染，不需要 ROS / Gazebo / GPU。
+
 ---
 
 ## 1. 结构参数与几何
