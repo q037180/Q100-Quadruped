@@ -6,7 +6,9 @@ name: Deploy Pages
 on:
   push:
     branches: [main]
-    paths: [docs/**]
+    paths:
+      - docs/**
+      - .github/workflows/deploy-pages.yml
   workflow_dispatch:
 
 permissions:
@@ -21,6 +23,10 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # environment 只能声明在 job 级（写在 step 下会导致 "Invalid workflow file"）
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -52,6 +58,3 @@ jobs:
       - id: deployment
         if: steps.pages_check.outputs.enabled == 'true'
         uses: actions/deploy-pages@v4
-        environment:
-          name: github-pages
-          url: ${{ steps.deployment.outputs.page_url }}
