@@ -45,7 +45,7 @@ Q100 是另一条路：**关节只有最普通的位置伺服，没有力控、�
 | 跌倒保护 | 姿态超阈值收腿进入紧凑保护姿态，扶正后自动恢复站立 |
 | 遥控接管 | `/q100_teleop_active` 互斥信号，键盘与自动步态不打架 |
 
-> 上面的动画是**运动学可视化**（足端轨迹、关节角、相位全部来自真实控制器），不是 Gazebo 物理录像。真实 Gazebo 里的录屏在[下一节](#真实-gazebo-录屏)，实际表现受接触摩擦与伺服动态影响，README 的"已知限制"里如实记录了这些差距。
+> 仓库里同时提供了**真实 Gazebo 仿真录屏**（见下方"真实 Gazebo 录屏"），可以直接对照两者的差距。
 
 ## 目录
 
@@ -80,19 +80,24 @@ python src/quadruped_description/tools/render_demo.py --fps 30 --width 1280
 
 ## 真实 Gazebo 录屏
 
-<div align="center">
-<img src="docs/assets/gazebo-demo.gif" width="680" alt="Gazebo 中的对角小跑（2.6× 加速）"/>
-</div>
+上面的动画是运动学可视化。这一段是**真在 Gazebo Harmonic 物理仿真里跑出来的录屏**：左侧是仿真视口，右侧是 `q100_teleop.py` 的实时日志（指令速度、实测速度、打滑补偿系数、步频、支撑占比）。原片 57 秒，这里 2.5 倍速剪成 24 秒。
 
-<sub>上面是**真实录屏**（不是渲染）：Gazebo Harmonic 里跑 `q100_teleop.py`，右侧终端是控制器每 50 ms 打印的「指令 / 实测速度 / 步频 / 支撑占比」。完整 28 秒视频：[gazebo-demo.mp4](docs/assets/gazebo-demo.mp4)</sub>
+▶ **[gazebo-demo.mp4](docs/assets/gazebo-demo.mp4)**（带标题卡，1.8 MB）
 
-录屏内容是 站立 → 对角小跑 → 左右转向 → 后退 → 急停 → 蹲起弹跳 → 回站立，已裁掉开头等待段并做了 2.6×（小跑）/ 1.9×（弹跳）加速。环境是 VMware 里的 Ubuntu 22.04 + ROS 2 Humble，无 GPU 加速，所以 RTF 不高。
+| 对角小跑：指令 0.44 m/s / 实测 0.34 m/s，补差×1.08 | 终端日志：打滑补偿、腾起 0.457 m |
+| --- | --- |
+| <img src="docs/assets/shots/gazebo-trot.jpg" width="470"/> | <img src="docs/assets/shots/gazebo-logs.png" width="240"/> |
 
-| 小跑 + 实时日志 | 弹跳状态机 | 键盘遥控 |
-| --- | --- | --- |
-| <img src="docs/assets/screenshots/gazebo-trot.png" width="380"/> | <img src="docs/assets/screenshots/gazebo-jump.png" width="380"/> | <img src="docs/assets/screenshots/gazebo-teleop.png" width="380"/> |
+日志里这几行就是"打滑闭环"在干活：
 
-日志里能直接对着看控制器在做什么：`指令 0.44 实测 +0.34 m/s 补偿×1.08 降速×1.00 步频 1.7Hz 支撑 0.66`——指令和实测的差额就是打滑闭环在补的部分；弹跳段则是 `蹲起 → 蓄力 → 蹬伸 → 腾空 → 落地缓冲 → 已回站立`，最后打印 `最高点 0.457 m，蹬伸最大上升速度 1.75 m/s`。
+```text
+[q100_teleop]: 行走 指令 0.44 实测 +0.34 m/s 补偿×1.08 降速×1.00 步频 1.7Hz 支撑 0.66
+[q100_teleop]: -> 左转 / -> 小跑 / -> 姿态: 站高
+[q100_teleop]: 腾起: 蓄力 -> 蹬伸 -> 腾空 -> 落地缓冲
+[q100_teleop]: 腾起完成: 最高点 0.457 m, 蹬伸最大上升速度 1.75 m/s
+```
+
+指令 0.44 而实测只有 0.34，控制器按比例把步幅放大到 1.08 倍把差距补回来 —— 位置伺服 + 物理接触打滑，靠的就是这条闭环，而不是调摩擦参数蒙过去。
 
 ## 为什么它和别家的不一样
 
@@ -236,7 +241,6 @@ Apache-2.0 — 见 [LICENSE](LICENSE) 文件。
 - Fall protection: fold into a compact pose instead of pretending to self-right
 - Zero black-box gait libraries; every parameter is documented with measured evidence
 - The demo video is rendered offline from the **actual controller code** by `src/quadruped_description/tools/render_demo.py`
-- A 28 s real Gazebo screen recording (`docs/assets/gazebo-demo.mp4`) shows teleop trot, stop and jump with the live controller log
 
 ```bash
 git clone https://github.com/q037180/Q100-Quadruped.git
