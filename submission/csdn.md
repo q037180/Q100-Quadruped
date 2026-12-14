@@ -315,6 +315,19 @@ wz_cmd = clamp(wz_cmd · min(slip_gain, 1.15), -0.28, 0.28)  # 打滑补偿也�
 
 ---
 
+## 11. 真实 Gazebo 录屏
+
+本文的配图来自离线运动学渲染，这里补一段**直接录屏**：VMware 里的 Ubuntu 22.04 + ROS 2 Humble + Gazebo Harmonic，右侧终端是 `q100_teleop.py` 每 50 ms 打印的控制器日志。已裁掉开头等待段并加速（小跑 2.6×、弹跳 1.9×）。
+
+- 完整录屏（28 秒）：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/gazebo-demo.mp4
+- 小跑截图：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/screenshots/gazebo-trot.png
+- 弹跳截图：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/screenshots/gazebo-jump.png
+- 遥控截图：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/screenshots/gazebo-teleop.png
+
+日志每行字段为 `指令 / 实测 / 补偿× / 降速× / 步频 / 支撑占比`。小跑段 `指令 0.44 实测 +0.34 m/s 补偿×1.08`，两个数字的差额即 6.2 节打滑闭环的积分量；弹跳段依次打印 `蹲起 → 蓄力 → 蹬伸 → 腾空 → 落地缓冲 → 已回站立`，并以 `最高点 0.457 m，蹬伸最大上升速度 1.75 m/s` 收尾，与 7.2 节"目标给够不到的值"一致。
+
+---
+
 ## 小结
 
 这套控制器在很多方面都是"退而求其次"的产物：

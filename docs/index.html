@@ -79,6 +79,12 @@ h2{font-size:28px;margin:0 0 10px;letter-spacing:-.3px}
 .video-cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--sub)}
 .video-cap b{color:var(--ink);font-weight:600}
 
+/* ---------- Real Gazebo Recording ---------- */
+.real-shots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.real-shots figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.real-shots img{width:100%;display:block;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
+.real-shots figcaption{font-size:12.5px;color:var(--sub);padding:8px 4px 2px;line-height:1.5}
+
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14.5px}
 th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line)}
 th{background:#f6f8fa;font-weight:600}tr:last-child td{border-bottom:0}
@@ -102,6 +108,7 @@ footer .links a{color:var(--sub)}
   .grid{grid-template-columns:1fr}
   .nav{gap:10px;height:auto;padding:10px 0}
   .nav .links{margin-left:0;width:100%}
+  .real-shots{grid-template-columns:1fr}
   h2{font-size:24px}
 }
 </style>
@@ -111,6 +118,7 @@ footer .links a{color:var(--sub)}
   <a class="brand" href="#top"><span class="logo">Q</span> Q100</a>
   <nav class="links">
     <a href="#demo">在线演示</a>
+    <a href="#real">真实录屏</a>
     <a href="#why">设计思路</a>
     <a href="#stack">技术栈</a>
     <a href="#quickstart">30 秒上手</a>
@@ -211,6 +219,35 @@ footer .links a{color:var(--sub)}
       <span><span class="phase-cell duty" style="width:28px;display:inline-block">●</span> 支撑相 66% · 足端相对地面静止</span>
       <span><span class="phase-cell swing" style="width:28px;display:inline-block">●</span> 摆动相 34% · 抬脚跨步</span>
     </div>
+  </div>
+</div></section>
+
+<section id="real"><div class="wrap">
+  <h2>真实 Gazebo 录制</h2>
+  <p class="sect-lead">上一段是运动学渲染，这一段是直接录屏：VMware 里的 Ubuntu 22.04 + ROS 2 Humble + Gazebo Harmonic，右侧终端是 <code>q100_teleop.py</code> 每 50 ms 打印的日志。已裁掉开头等待段，小跑 2.6×、弹跳 1.9× 加速，无音轨。</p>
+  <div class="video-card" style="max-width:880px;margin:0 auto 18px">
+    <video src="assets/gazebo-demo.mp4" controls muted playsinline preload="metadata" poster="assets/screenshots/gazebo-trot.png"></video>
+    <div class="video-cap">
+      <span><b>0:28</b> · 站立 → 小跑 → 左右转向 → 后退急停 → 蹲起弹跳 → 回站立</span>
+      <span>Gazebo 实拍 · 无音轨</span>
+    </div>
+  </div>
+  <div class="real-shots">
+    <figure>
+      <a href="assets/screenshots/gazebo-trot.png"><img src="assets/screenshots/gazebo-trot.png" alt="Gazebo 中对角小跑的截图与实时日志"></a>
+      <figcaption>对角小跑：<code>指令 0.44 实测 +0.34 m/s 补偿×1.08</code>，差额就是打滑闭环在补的量</figcaption>
+    </figure>
+    <figure>
+      <a href="assets/screenshots/gazebo-jump.png"><img src="assets/screenshots/gazebo-jump.png" alt="弹跳状态机日志截图"></a>
+      <figcaption>弹跳：<code>蹲起 → 蓄力 → 蹬伸 → 腾空 → 落地缓冲</code>，最高点 0.457 m</figcaption>
+    </figure>
+    <figure>
+      <a href="assets/screenshots/gazebo-teleop.png"><img src="assets/screenshots/gazebo-teleop.png" alt="键盘遥控帮助与启动参数"></a>
+      <figcaption>键盘遥控：<code>q100_teleop.py</code> 的按键说明与启动参数（步频 1.70、占空比 0.66）</figcaption>
+    </figure>
+  </div>
+  <div class="note">
+    <strong>怎么读日志：</strong>每 50 ms 一行，字段依次是「速度指令 / 实测速度 / 打滑补偿倍率 / 降速倍率 / 步频 / 支撑占比」。实测永远追不上指令，是因为位置伺服的幅值增益只有 0.5~0.7 还带 50~100 ms 滞后——补偿倍率就是用来把这段差额追回来的。
   </div>
 </div></section>
 

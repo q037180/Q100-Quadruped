@@ -217,6 +217,24 @@ colcon test-result --verbose
 
 ---
 
+## 真实 Gazebo 录屏
+
+上面的演示图是离线运动学渲染，这段是**直接录屏**：VMware 里的 Ubuntu 22.04 + ROS 2 Humble + Gazebo Harmonic，右侧终端是 `q100_teleop.py` 每 50 ms 打印的日志。已裁掉开头等待段并加速（小跑 2.6×、弹跳 1.9×），完整 28 秒：站立 → 对角小跑 → 左右转向 → 后退 → 急停 → 蹲起弹跳 → 回站立。
+
+**完整录屏**：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/gazebo-demo.mp4
+
+截图（Gazebo 实拍 + 实时日志）：
+
+![Gazebo 中对角小跑](https://raw.githubusercontent.com/q037180/Q100-Quadruped/main/docs/assets/screenshots/gazebo-trot.png)
+
+![弹跳状态机日志](https://raw.githubusercontent.com/q037180/Q100-Quadruped/main/docs/assets/screenshots/gazebo-jump.png)
+
+![键盘遥控帮助](https://raw.githubusercontent.com/q037180/Q100-Quadruped/main/docs/assets/screenshots/gazebo-teleop.png)
+
+日志字段依次是「速度指令 / 实测速度 / 打滑补偿倍率 / 降速倍率 / 步频 / 支撑占比」。实测永远追不上指令，是因为位置伺服的幅值增益只有 0.5~0.7 还带 50~100 ms 滞后——补偿倍率就是用来把这段差额追回来的。
+
+---
+
 ## 控制器核心的可移植性
 
 `q100_ctrl.py` **不 import 任何 ROS 模块**。它只依赖 `math` 和一个纯 Python 的 IK 求解器。好处：
