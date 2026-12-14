@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- Q100 外观材质（RViz 用；Gazebo 材质在各 link 的 gazebo 块指定） -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <material name="q_dark">
+    <color rgba="0.22 0.23 0.25 1.0"/>
+  </material>
+
+  <material name="q_orange">
+    <color rgba="0.95 0.45 0.10 1.0"/>
+  </material>
+
+  <material name="q_black">
+    <color rgba="0.08 0.08 0.08 1.0"/>
+  </material>
+
+  <material name="q_tire">
+    <color rgba="0.13 0.13 0.13 1.0"/>
+  </material>
+
+  <material name="q_steel">
+    <color rgba="0.75 0.76 0.78 1.0"/>
+  </material>
+
+</robot>

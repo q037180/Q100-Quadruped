@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!-- 躯干 + 头部（头部固定，用于挂载深度相机） -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:macro name="q100_body">
+    <!-- 躯干: 主舱体, 视觉网格含前后斜坡与底部电池包 -->
+    <link name="base_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><mesh filename="package://quadruped_description/meshes/body.stl"/></geometry>
+        <material name="q_dark"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><box size="${body_length} ${body_width} ${body_height}"/></geometry>
+      </collision>
+      <xacro:box_inertial m="${body_mass}" x="${body_length}" y="${body_width}" z="${body_height}"/>
+    </link>
+
+    <!-- 头部: 前脸 + 双目相机罩 -->
+    <link name="head_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><mesh filename="package://quadruped_description/meshes/head.stl"/></geometry>
+        <material name="q_dark"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><box size="0.09 0.13 0.10"/></geometry>
+      </collision>
+      <xacro:box_inertial m="0.35" x="0.09" y="0.13" z="0.10"/>
+    </link>
+
+    <joint name="head_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="head_link"/>
+      <origin xyz="${body_length/2 + 0.02} 0 0" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+
+</robot>

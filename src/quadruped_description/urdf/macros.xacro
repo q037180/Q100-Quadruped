@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!-- 惯性张量宏：盒体/圆柱，COM 支持偏移 -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- 盒体惯性: 尺寸 x/y/z, 质量 m, 可选质心偏移 ox/oy/oz -->
+  <xacro:macro name="box_inertial" params="m x y z ox:=0 oy:=0 oz:=0">
+    <inertial>
+      <mass value="${m}"/>
+      <origin xyz="${ox} ${oy} ${oz}" rpy="0 0 0"/>
+      <inertia ixx="${m*(y*y+z*z)/12}" ixy="0.0" ixz="0.0"
+               iyy="${m*(x*x+z*z)/12}" iyz="0.0"
+               izz="${m*(x*x+y*y)/12}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- 圆柱惯性: 半径 r 高 h, 轴向 axis(z 默认/x/y) -->
+  <xacro:macro name="cyl_inertial" params="m r h axis:='z' ox:=0 oy:=0 oz:=0">
+    <xacro:if value="${axis == 'z'}">
+      <inertial>
+        <mass value="${m}"/>
+        <origin xyz="${ox} ${oy} ${oz}" rpy="0 0 0"/>
+        <inertia ixx="${m*(3*r*r+h*h)/12}" ixy="0.0" ixz="0.0"
+                 iyy="${m*(3*r*r+h*h)/12}" iyz="0.0"
+                 izz="${m*r*r/2}"/>
+      </inertial>
+    </xacro:if>
+    <xacro:if value="${axis == 'x'}">
+      <inertial>
+        <mass value="${m}"/>
+        <origin xyz="${ox} ${oy} ${oz}" rpy="${1.5708} 0 0"/>
+        <inertia ixx="${m*r*r/2}" ixy="0.0" ixz="0.0"
+                 iyy="${m*(3*r*r+h*h)/12}" iyz="0.0"
+                 izz="${m*(3*r*r+h*h)/12}"/>
+      </inertial>
+    </xacro:if>
+    <xacro:if value="${axis == 'y'}">
+      <inertial>
+        <mass value="${m}"/>
+        <origin xyz="${ox} ${oy} ${oz}" rpy="0 0 ${-1.5708}"/>
+        <inertia ixx="${m*(3*r*r+h*h)/12}" ixy="0.0" ixz="0.0"
+                 iyy="${m*r*r/2}" iyz="0.0"
+                 izz="${m*(3*r*r+h*h)/12}"/>
+      </inertial>
+    </xacro:if>
+  </xacro:macro>
+
+</robot>

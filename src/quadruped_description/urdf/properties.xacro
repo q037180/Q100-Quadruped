@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<!-- ============================================================
+     Q100 四足机器狗实机参数表（对标 Unitree A1/Go1 级别）
+     坐标系: x 前 / y 左 / z 上, 单位米、千克、弧度
+     ============================================================ -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- ========== 躯干 ========== -->
+  <xacro:property name="body_length"   value="0.420"/>
+  <xacro:property name="body_width"    value="0.180"/>
+  <xacro:property name="body_height"   value="0.140"/>
+  <xacro:property name="body_mass"     value="8.0"/>
+
+  <!-- ========== 腿组安装点 ========== -->
+  <xacro:property name="hip_offset_x"  value="0.190"/>   <!-- 髋关节前后间距(半) -->
+  <xacro:property name="hip_offset_y"  value="0.075"/>   <!-- 髋关节侧向偏置 -->
+  <xacro:property name="hip_motor_offset_y" value="0.050"/> <!-- 大腿相对侧摆电机再外移 -->
+
+  <!-- ========== 大腿 / 小腿 / 足端 ========== -->
+  <xacro:property name="thigh_length"  value="0.210"/>
+  <xacro:property name="thigh_mass"    value="0.80"/>
+  <xacro:property name="calf_length"   value="0.200"/>
+  <xacro:property name="calf_mass"     value="0.35"/>
+  <xacro:property name="foot_radius"   value="0.022"/>
+
+  <!-- ========== 站立姿态(关节角) ==========
+       约定: thigh 正 = 后摆, calf 相对负 = 膝向后折
+       stand_thigh=0.80, stand_calf=-1.60 时足端收回髋正下方,
+       站立肩高 ≈ 0.21*cos(0.8)+0.20*cos(0.8)+0.022 ≈ 0.314 m -->
+  <xacro:property name="stand_thigh"   value="0.80"/>
+  <xacro:property name="stand_calf"    value="-1.60"/>
+  <xacro:property name="stand_height"  value="0.314"/>
+
+  <!-- ========== 关节限位 / 执行器 ========== -->
+  <!-- 髋侧摆 ±86°：原 ±49° 时躺倒后腿只能伸向身体另一侧，
+       蹬地方向恒定把机体翻到仰面，无法自恢复；放宽后可以侧向撑地起身。
+       A1/Go1 级实机髋侧摆行程也在此量级。 -->
+  <xacro:property name="hip_limit"       value="1.50"/>
+  <xacro:property name="thigh_lower"     value="-1.00"/>
+  <xacro:property name="thigh_upper"     value="1.80"/>
+  <xacro:property name="calf_lower"      value="-2.60"/>
+  <xacro:property name="calf_upper"      value="-0.60"/>  <!-- 膝永远保持后折 -->
+  <xacro:property name="joint_effort"    value="33.5"/>   <!-- N·m, A1 级电机 -->
+  <xacro:property name="joint_velocity"  value="21.0"/>   <!-- rad/s -->
+
+  <!-- ========== 传感器 ========== -->
+  <xacro:property name="lidar_fps"     value="10"/>
+  <xacro:property name="camera_fps"    value="10"/>
+  <xacro:property name="imu_fps"       value="100"/>
+
+  <!-- ========== 仿真 ========== -->
+  <xacro:property name="spawn_z"       value="0.45"/>  <!-- 腿全伸长 0.432m, 留 2cm 余量 -->
+  <xacro:property name="wheel_mu_no"   value="1.2"/>   <!-- 足端橡胶摩擦系数 -->
+</robot>

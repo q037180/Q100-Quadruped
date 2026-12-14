@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<!-- 单腿宏: 侧摆(hip) -> 大腿(thigh) -> 膝(calf)，对称网格左右通用 -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:macro name="q100_leg" params="leg x_sign reflect_y">
+
+    <!-- 侧摆电机壳（无碰撞体，避免腿部自碰撞抖动） -->
+    <link name="${leg}_hip_link">
+      <visual>
+        <origin xyz="0 ${reflect_y * 0.025} 0" rpy="1.5708 0 0"/>
+        <geometry><cylinder radius="0.036" length="0.05"/></geometry>
+        <material name="q_black"/>
+      </visual>
+      <xacro:box_inertial m="0.25" x="0.05" y="0.072" z="0.072"/>
+    </link>
+
+    <joint name="${leg}_hip_joint" type="revolute">
+      <parent link="base_link"/>
+      <child link="${leg}_hip_link"/>
+      <origin xyz="${x_sign * hip_offset_x} ${reflect_y * hip_offset_y} 0" rpy="0 0 0"/>
+      <axis xyz="1 0 0"/>
+      <limit lower="${-hip_limit}" upper="${hip_limit}"
+             effort="${joint_effort}" velocity="${joint_velocity}"/>
+      <dynamics damping="0.2" friction="0.1"/>
+    </joint>
+
+    <!-- 大腿: 正角 = 后摆 -->
+    <joint name="${leg}_thigh_joint" type="revolute">
+      <parent link="${leg}_hip_link"/>
+      <child link="${leg}_thigh_link"/>
+      <origin xyz="0 ${reflect_y * hip_motor_offset_y} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="${thigh_lower}" upper="${thigh_upper}"
+             effort="${joint_effort}" velocity="${joint_velocity}"/>
+      <dynamics damping="0.2" friction="0.1"/>
+    </joint>
+    <link name="${leg}_thigh_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><mesh filename="package://quadruped_description/meshes/thigh.stl"/></geometry>
+        <material name="q_dark"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 -${thigh_length/2}" rpy="0 0 0"/>
+        <geometry><box size="0.055 0.045 ${thigh_length}"/></geometry>
+      </collision>
+      <xacro:box_inertial m="${thigh_mass}" x="0.055" y="0.045" z="${thigh_length}"
+                          oz="-${thigh_length/2}"/>
+    </link>
+
+    <!-- 膝: 相对负角 = 膝向后折 -->
+    <joint name="${leg}_calf_joint" type="revolute">
+      <parent link="${leg}_thigh_link"/>
+      <child link="${leg}_calf_link"/>
+      <origin xyz="0 0 -${thigh_length}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="${calf_lower}" upper="${calf_upper}"
+             effort="${joint_effort}" velocity="${joint_velocity}"/>
+      <dynamics damping="0.2" friction="0.1"/>
+    </joint>
+    <link name="${leg}_calf_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><mesh filename="package://quadruped_description/meshes/calf.stl"/></geometry>
+        <material name="q_black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 -${(calf_length - foot_radius)/2}" rpy="0 0 0"/>
+        <geometry><box size="0.035 0.032 ${calf_length - foot_radius}"/></geometry>
+      </collision>
+      <collision>
+        <origin xyz="0 0 -${calf_length - foot_radius}" rpy="0 0 0"/>
+        <geometry><sphere radius="${foot_radius}"/></geometry>
+      </collision>
+      <xacro:box_inertial m="${calf_mass}" x="0.035" y="0.032" z="${calf_length}"
+                          oz="-${calf_length*0.55}"/>
+    </link>
+
+    <!-- 足端橡胶接触参数 -->
+    <gazebo reference="${leg}_calf_link">
+      <mu1>${wheel_mu_no}</mu1>
+      <mu2>${wheel_mu_no}</mu2>
+      <kp>1000000.0</kp>
+      <kd>100.0</kd>
+      <minDepth>0.002</minDepth>
+      <material>Gazebo/Black</material>
+    </gazebo>
+    <gazebo reference="${leg}_thigh_link">
+      <material>Gazebo/DarkGrey</material>
+    </gazebo>
+
+  </xacro:macro>
+
+</robot>

@@ -1,0 +1,114 @@
+<?xml version="1.0"?>
+<!-- ============================================================
+     Q100 四足机器狗顶层模型 (12 自由度)
+     用法:
+       xacro quadruped.urdf.xacro                              # Gazebo 仿真硬件
+       xacro quadruped.urdf.xacro sim_gazebo:=false            # 实机/mock
+       xacro quadruped.urdf.xacro sensors:=false               # 无传感器(低配机快速仿真)
+       xacro quadruped.urdf.xacro controllers_file:=xxx.yaml   # 注入控制器配置
+     ============================================================ -->
+<robot name="q100" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:arg name="sim_gazebo" default="true"/>
+  <xacro:arg name="controllers_file" default=""/>
+  <!-- sensors:=false 时省略载荷传感器（无 GPU 加速机器的实时交互仿真用） -->
+  <xacro:arg name="sensors" default="true"/>
+  <xacro:property name="sensors" value="$(arg sensors)"/>
+  <xacro:property name="controllers_file" value="$(arg controllers_file)"/>
+
+  <xacro:include filename="properties.xacro"/>
+  <xacro:include filename="materials.xacro"/>
+  <xacro:include filename="macros.xacro"/>
+  <xacro:include filename="body.xacro"/>
+  <xacro:include filename="leg.xacro"/>
+
+  <!-- 躯干 + 四条腿: 前/后 × 左/右 -->
+  <xacro:q100_body/>
+  <xacro:q100_leg leg="front_left"  x_sign="1"  reflect_y="1"/>
+  <xacro:q100_leg leg="front_right" x_sign="1"  reflect_y="-1"/>
+  <xacro:q100_leg leg="rear_left"   x_sign="-1" reflect_y="1"/>
+  <xacro:q100_leg leg="rear_right"  x_sign="-1" reflect_y="-1"/>
+
+  <!-- 载荷传感器 -->
+  <xacro:if value="${sensors}">
+    <xacro:include filename="sensors/lidar.xacro"/>
+    <xacro:include filename="sensors/camera.xacro"/>
+    <xacro:include filename="sensors/imu.xacro"/>
+    <xacro:q100_lidar/>
+    <xacro:q100_camera/>
+    <xacro:q100_imu/>
+  </xacro:if>
+
+  <!-- ============================================================
+       ros2_control：仿真走 Gazebo 仿真硬件，实机走 mock（替换为实机硬件插件）
+       12 关节全部位置指令接口（位置伺服，站立/步态直接下发关节角）
+       ============================================================ -->
+  <ros2_control name="q100_system" type="system">
+    <hardware>
+      <xacro:if value="$(arg sim_gazebo)">
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </xacro:if>
+      <xacro:unless value="$(arg sim_gazebo)">
+        <plugin>mock_components/GenericSystem</plugin>
+        <param name="calculate_dynamics">true</param>
+      </xacro:unless>
+    </hardware>
+
+    <xacro:macro name="q100_ctrl_joint" params="joint_name">
+      <joint name="${joint_name}">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+
+    <xacro:q100_ctrl_joint joint_name="front_left_hip_joint"/>
+    <xacro:q100_ctrl_joint joint_name="front_left_thigh_joint"/>
+    <xacro:q100_ctrl_joint joint_name="front_left_calf_joint"/>
+    <xacro:q100_ctrl_joint joint_name="front_right_hip_joint"/>
+    <xacro:q100_ctrl_joint joint_name="front_right_thigh_joint"/>
+    <xacro:q100_ctrl_joint joint_name="front_right_calf_joint"/>
+    <xacro:q100_ctrl_joint joint_name="rear_left_hip_joint"/>
+    <xacro:q100_ctrl_joint joint_name="rear_left_thigh_joint"/>
+    <xacro:q100_ctrl_joint joint_name="rear_left_calf_joint"/>
+    <xacro:q100_ctrl_joint joint_name="rear_right_hip_joint"/>
+    <xacro:q100_ctrl_joint joint_name="rear_right_thigh_joint"/>
+    <xacro:q100_ctrl_joint joint_name="rear_right_calf_joint"/>
+  </ros2_control>
+
+  <!-- Gazebo：gz_ros2_control 插件（控制器参数由 launch 注入） -->
+  <gazebo>
+    <plugin filename="gz_ros2_control-system"
+            name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <xacro:if value="${controllers_file != ''}">
+        <parameters>$(arg controllers_file)</parameters>
+      </xacro:if>
+    </plugin>
+  </gazebo>
+
+  <!-- 底盘外观 -->
+  <gazebo reference="base_link">
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+  <gazebo reference="head_link">
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+
+
+
+
+  <!-- Gazebo：里程计发布（gz.msgs.Odometry），桥接到 nav_msgs/Odometry。
+       本机无 GPU，Sensors 系统起不来，IMU 不出数；仿真内用真值里程计
+       作为状态反馈，接口与实机 /odom 一致。 -->
+  <gazebo>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+      <dimensions>3</dimensions>
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <odom_topic>odom</odom_topic>
+    </plugin>
+  </gazebo>
+
+</robot>
