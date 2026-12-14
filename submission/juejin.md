@@ -219,15 +219,15 @@ colcon test-result --verbose
 
 ## 真实 Gazebo 录屏
 
-上面的演示图是离线运动学渲染，这段是**直接录屏**：VMware 里的 Ubuntu 22.04 + ROS 2 Humble + Gazebo Harmonic，右侧终端是 `q100_teleop.py` 每 50 ms 打印的日志。已裁掉开头等待段并加速（小跑 2.6×、弹跳 1.9×），完整 28 秒：站立 → 对角小跑 → 左右转向 → 后退 → 急停 → 蹲起弹跳 → 回站立。
+上面的演示图是离线运动学渲染，这段是**直接录屏**：VMware 里的 Ubuntu 22.04 + ROS 2 Humble + Gazebo Harmonic，右侧终端是 `q100_teleop.py` 每 50 ms 打印的日志。已裁掉等待段并 2.5 倍速，完整 24 秒。
 
 **完整录屏**：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/gazebo-demo.mp4
 
 截图（Gazebo 实拍 + 实时日志）：
 
-![Gazebo 中对角小跑](https://raw.githubusercontent.com/q037180/Q100-Quadruped/main/docs/assets/screenshots/gazebo-trot.png)
+![Gazebo 中对角小跑](https://raw.githubusercontent.com/q037180/Q100-Quadruped/main/docs/assets/shots/gazebo-trot.jpg)
 
-![弹跳状态机日志](https://raw.githubusercontent.com/q037180/Q100-Quadruped/main/docs/assets/screenshots/gazebo-jump.png)
+![终端日志：打滑补偿与腾起 0.457 m](https://raw.githubusercontent.com/q037180/Q100-Quadruped/main/docs/assets/shots/gazebo-logs.png)
 
 ![键盘遥控帮助](https://raw.githubusercontent.com/q037180/Q100-Quadruped/main/docs/assets/screenshots/gazebo-teleop.png)
 

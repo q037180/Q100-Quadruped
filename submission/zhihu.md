@@ -146,15 +146,15 @@ ros2 launch quadruped_bringup simulation.launch.py gait:=trot speed:=0.45
 
 ## 附：真实 Gazebo 录屏（不是渲染）
 
-上面那段动画是离线运动学渲染。下面这段是**直接录屏**：VMware 里的 Ubuntu 22.04 + ROS 2 Humble + Gazebo Harmonic，右侧终端是 `q100_teleop.py` 每 50 ms 打印的日志。已裁掉开头等待段并加速（小跑 2.6×、弹跳 1.9×），完整 28 秒。
+上面那段动画是离线运动学渲染。下面这段是**直接录屏**：VMware 里的 Ubuntu 22.04 + ROS 2 Humble + Gazebo Harmonic，右侧终端是 `q100_teleop.py` 每 50 ms 打印的日志。已裁掉等待段并 2.5 倍速，完整 24 秒。
 
 **完整录屏**：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/gazebo-demo.mp4
 
 截图（Gazebo 实拍 + 实时日志）：
 
-- 对角小跑：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/screenshots/gazebo-trot.png
-- 弹跳状态机：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/screenshots/gazebo-jump.png
-- 键盘遥控：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/screenshots/gazebo-teleop.png
+- 对角小跑：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/shots/gazebo-trot.jpg
+- 终端日志（打滑补偿、腾起 0.457 m）：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/shots/gazebo-logs.png
+- 键盘遥控帮助：https://github.com/q037180/Q100-Quadruped/blob/main/docs/assets/screenshots/gazebo-teleop.png
 
 日志字段是 `指令 0.44 实测 +0.34 m/s 补偿×1.08 降速×1.00 步频 1.7Hz 支撑 0.66`。指令和实测的差额，就是打滑闭环在补的量；弹跳段依次打印 `蹲起 → 蓄力 → 蹬伸 → 腾空 → 落地缓冲 → 已回站立`，最后给出 `最高点 0.457 m，蹬伸最大上升速度 1.75 m/s`。
 
