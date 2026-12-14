@@ -7,6 +7,7 @@
 ## Q100 四足机器狗
 
 [![License](https://img.shields.io/github/license/q037180/Q100-Quadruped?style=flat-square)](LICENSE)
+[![release](https://img.shields.io/github/v/release/q037180/Q100-Quadruped?style=flat-square)](https://github.com/q037180/Q100-Quadruped/releases/latest)
 [![stars](https://img.shields.io/github/stars/q037180/Q100-Quadruped?style=flat-square)](https://github.com/q037180/Q100-Quadruped/stargazers)
 [![issues](https://img.shields.io/github/issues/q037180/Q100-Quadruped?style=flat-square)](https://github.com/q037180/Q100-Quadruped/issues)
 [![Check](https://img.shields.io/github/actions/workflow/status/q037180/Q100-Quadruped/check.yml?style=flat-square&label=CI)](https://github.com/q037180/Q100-Quadruped/actions)
@@ -109,6 +110,8 @@ sudo apt install ros-humble-ros2-control ros-humble-ros2-controllers \
 ```
 
 ### 构建与运行
+
+> 不想配环境？直接下载 **[v1.0.0 源码包](https://github.com/q037180/Q100-Quadruped/releases/latest)**（含完整工程，不含 build/install/log）。
 
 ```bash
 cd ~/ros_workspace

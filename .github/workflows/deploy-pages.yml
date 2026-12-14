@@ -1,5 +1,8 @@
 name: Deploy Pages
 
+# 把 docs/ 发布到 GitHub Pages。
+# 前置条件：仓库 Settings → Pages → Source 选择 "GitHub Actions"。
+# 未启用时本工作流会跳过部署并输出提示，而不是报红。
 on:
   push:
     branches: [main]
@@ -18,19 +21,37 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: 检查 Pages 是否已启用
+        id: pages_check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages")
+          if [ "$code" = "200" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Pages 已启用，开始部署。"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::GitHub Pages 未启用（HTTP $code）。请到 Settings → Pages → Source 选择 \"GitHub Actions\"，然后手动重跑本工作流。"
+          fi
+
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
+        if: steps.pages_check.outputs.enabled == 'true'
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.pages_check.outputs.enabled == 'true'
         with:
           path: docs
 
       - id: deployment
+        if: steps.pages_check.outputs.enabled == 'true'
         uses: actions/deploy-pages@v4
+        environment:
+          name: github-pages
+          url: ${{ steps.deployment.outputs.page_url }}
