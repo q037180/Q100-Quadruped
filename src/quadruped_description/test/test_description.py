@@ -97,15 +97,20 @@ def test_joint_limits_sane(default_root):
            and j.get("name", "").endswith("_hip_joint")]
     for j in hip:
         lim = j.find("limit")
-        assert float(lim.get("upper")) == pytest.approx(0.86)
+        # properties.xacro: hip_limit = 1.50 rad（≈86°，放宽后躺倒可侧向撑地）
+        assert float(lim.get("upper")) == pytest.approx(1.50)
+        assert float(lim.get("lower")) == pytest.approx(-1.50)
 
 
 # ---------------------------------------------------------------- check_urdf
 
 @pytest.mark.skipif(shutil.which("check_urdf") is None,
                     reason="liburdfdom-tools 未安装")
-def test_check_urdf_accepts(default_urdf):
-    out = subprocess.run(["check_urdf", "-"], input=default_urdf,
+def test_check_urdf_accepts(default_urdf, tmp_path):
+    """check_urdf 只接受文件路径，不能从 stdin 读（会报 Error document empty）。"""
+    urdf_file = tmp_path / "q100.urdf"
+    urdf_file.write_text(default_urdf, encoding="utf-8")
+    out = subprocess.run(["check_urdf", str(urdf_file)],
                          capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert "root Link: base_link" in out.stdout
