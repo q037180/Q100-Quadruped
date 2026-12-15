@@ -88,7 +88,7 @@ SLIP_GAIN_MIN, SLIP_GAIN_MAX = 1.0, 1.35  # 打滑补偿倍率范围（上限压
 #   约 10 cm —— 这正是"指令 0.45 m/s 实际只走 0.2 m/s"的主因，而不是打滑。
 # 所以把足端行程按 1/增益 预先放大，并把相位超前一个滞后时间，让"实际"落回
 # 到目标行程上。补偿量是辨识出来的常数，不是拍脑袋。
-SERVO_GAIN_COMP = 1.55   # 行程放大倍数（实测 1.75 最快但边界很窄，1.55 稳）
+SERVO_GAIN_COMP = 1.75   # 行程放大倍数（实机标定：0.35 指令 -> 实测 ~0.34，连走 60 s 无跌倒）
 SERVO_LEAD = 0.06        # 相位超前 s（实测滞后 0.05~0.10）
 
 
@@ -424,7 +424,17 @@ class QuadrupedController:
             self.slip_gain += clamp(1.0 - self.slip_gain, -0.8 * dt, 0.8 * dt)
             return
         got = (self.vx_meas * self.vx + self.vy_meas * self.vy) / want
+        # 机体抖动会让投影瞬间为负（日志里偶发的 -0.16 m/s 就是这种抖动），
+        # 负值对"该补多少"没有意义，压到 0，否则一次抖动就把倍率往上顶
+        got = max(0.0, got)
         err = (want - got) / want
+        # 抗积分饱和：行程已经顶到 excursion_max 时再加大倍率，只会让腿伸到
+        # 极限、打滑更狠，实测就是"倍率长期贴 1.35 而速度仍上不去"
+        st = self.duty / self.freq
+        half_stride = (self.vx * self.slip_gain * self.derate * st * 0.5 *
+                       self.servo_k * self.speed_scale)
+        if err > 0.0 and abs(half_stride) >= self.excursion_max / 2.0 - 1e-3:
+            return
         self.slip_gain = clamp(self.slip_gain + 0.9 * err * dt,
                                SLIP_GAIN_MIN, SLIP_GAIN_MAX)
 
