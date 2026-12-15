@@ -49,7 +49,26 @@ def generate_launch_description():
         package="controller_manager",
         executable="spawner",
         arguments=["leg_group_controller",
-                   "--controller-manager", "/controller_manager"],
+                   "--controller-manager", "/controller_manager",
+                   "--controller-manager-timeout", "60"],
+        output="screen",
+    )
+
+    joint_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["joint_state_broadcaster",
+                   "--controller-manager", "/controller_manager",
+                   "--controller-manager-timeout", "60"],
+        output="screen",
+    )
+
+    # 生成 Q100（腿全伸长 0.432m，留余量离地生成）
+    create_entity = Node(
+        package="ros_gz_sim",
+        executable="create",
+        arguments=["-topic", "robot_description", "-name", "q100",
+                   "-z", "0.45"],
         output="screen",
     )
 
@@ -80,6 +99,10 @@ def generate_launch_description():
             [os.path.dirname(desc_share), ":",
              EnvironmentVariable("GZ_SIM_RESOURCE_PATH", default_value="")]),
 
+        # 只走回环：虚拟机/NAT 网络下多播不可达，gz transport 会不断打印
+        # "Exception sending a multicast message:Network is unreachable" 并拖慢仿真
+        SetEnvironmentVariable("GZ_IP", "127.0.0.1"),
+
         # Gazebo 服务端 + GUI（-r 启动即运行；headless 时只起服务端）
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource([
@@ -104,24 +127,20 @@ def generate_launch_description():
             }],
         ),
 
-        # 在 Gazebo 中生成 Q100（腿全伸长 0.432m，留余量离地生成）
-        Node(
-            package="ros_gz_sim",
-            executable="create",
-            arguments=["-topic", "robot_description", "-name", "q100",
-                       "-z", "0.45"],
-            output="screen",
-        ),
+        # 在 Gazebo 中生成 Q100
+        create_entity,
 
-        # 控制器
-        Node(
-            package="controller_manager",
-            executable="spawner",
-            arguments=["joint_state_broadcaster",
-                       "--controller-manager", "/controller_manager"],
-            output="screen",
+        # 控制器：等实体生成完（gz_ros2_control 把硬件接口注册好）再 spawn。
+        # 直接并行起 spawner 时，冷启动/慢机器上会抢在硬件加载前 configure，
+        # 报 "Failed to configure controller" 后退出，控制器一直停在 inactive。
+        RegisterEventHandler(
+            OnProcessExit(
+                target_action=create_entity,
+                on_exit=[
+                    TimerAction(period=3.0, actions=[joint_spawner, leg_spawner]),
+                ],
+            ),
         ),
-        leg_spawner,
 
         # 传感器桥接
         Node(

@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
 import rclpy                                            # noqa: E402
 from geometry_msgs.msg import PoseStamped, Twist         # noqa: E402
+from rclpy.executors import ExternalShutdownException    # noqa: E402
 from rclpy.node import Node                             # noqa: E402
 from rclpy.parameter import Parameter                   # noqa: E402
 from std_msgs.msg import Bool, Float64MultiArray        # noqa: E402
@@ -172,12 +173,16 @@ def main():
     node = GaitNode(args.mode, args.speed, args.height, args.freq, args.duty)
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
-        node.destroy_node()
-        if rclpy.ok():
-            rclpy.shutdown()
+        # launch 发 SIGINT 时可能正好走到 destroy，这里必须兜住，
+        # 否则退出时打印一串 KeyboardInterrupt 的 traceback
+        try:
+            node.destroy_node()
+        except (KeyboardInterrupt, RuntimeError):
+            pass
+        rclpy.try_shutdown()
 
 
 if __name__ == "__main__":

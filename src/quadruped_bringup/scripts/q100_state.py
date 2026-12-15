@@ -19,6 +19,7 @@
 import rclpy
 from geometry_msgs.msg import PoseStamped, Twist
 from nav_msgs.msg import Odometry
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 
@@ -68,12 +69,16 @@ def main():
     node = StateNode()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
-        node.destroy_node()
-        if rclpy.ok():
-            rclpy.shutdown()
+        # launch 发 SIGINT 时可能正好走到 destroy，这里必须兜住，
+        # 否则退出时打印一串 KeyboardInterrupt 的 traceback
+        try:
+            node.destroy_node()
+        except (KeyboardInterrupt, RuntimeError):
+            pass
+        rclpy.try_shutdown()
 
 
 if __name__ == "__main__":
